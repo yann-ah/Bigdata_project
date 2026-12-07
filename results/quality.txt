@@ -1,0 +1,8 @@
+fichiers : 195 | lignes brutes : 17550
+mechanical vide : 0 | ebike vide : 0
+doublons (station, ts) : 0
+stations hors liste : 0
+velos + places > capacite : 353
+velos + places < capacite : 9333 (bornes HS probables)
+valeurs negatives : 0
+fichiers avec != 90 lignes : 0
