@@ -7,7 +7,7 @@ sess = boto3.Session(); cr = sess.get_credentials().get_frozen_credentials()
 ep = sess.client("s3").meta.endpoint_url
 B = os.environ["BUCKET"]; base = f"s3a://{B}/velib_project"
 
-spark = (SparkSession.builder.appName("velib")
+spark = (SparkSession.builder.master("local[*]").appName("velib").config("spark.executor.instances","1").config("spark.executor.cores","1").config("spark.executor.memory","512m").config("spark.executor.memoryOverhead","256m").config("spark.kubernetes.executor.request.cores","0.25").config("spark.kubernetes.executor.limit.cores","0.5")
   .config("spark.hadoop.fs.s3a.endpoint", ep)
   .config("spark.hadoop.fs.s3a.path.style.access", "true")
   .config("spark.hadoop.fs.s3a.aws.credentials.provider", "org.apache.hadoop.fs.s3a.TemporaryAWSCredentialsProvider")
