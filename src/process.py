@@ -1,28 +1,39 @@
-"""Traitement des relevés Vélib' (PySpark sur Onyxia).
+import os, time, boto3
+from pyspark.sql import SparkSession, functions as F
+from pyspark.sql.types import StructType, StructField, StringType, IntegerType
 
-Étape en cours : vérifier l'accès au bucket S3 et lister les fichiers bruts.
-"""
-import os
+t0 = time.time()
+sess = boto3.Session(); cr = sess.get_credentials().get_frozen_credentials()
+ep = sess.client("s3").meta.endpoint_url
+B = os.environ["BUCKET"]; base = f"s3a://{B}/velib_project"
 
-import boto3
+spark = (SparkSession.builder.appName("velib")
+  .config("spark.hadoop.fs.s3a.endpoint", ep)
+  .config("spark.hadoop.fs.s3a.path.style.access", "true")
+  .config("spark.hadoop.fs.s3a.aws.credentials.provider", "org.apache.hadoop.fs.s3a.TemporaryAWSCredentialsProvider")
+  .config("spark.hadoop.fs.s3a.access.key", cr.access_key)
+  .config("spark.hadoop.fs.s3a.secret.key", cr.secret_key)
+  .config("spark.hadoop.fs.s3a.session.token", cr.token)
+  .getOrCreate())
 
-BUCKET = os.environ.get("VELIB_BUCKET", "user-y-andorfer-hirsch-ece")
-PREFIX_RAW = "velib_project/raw/"
+# Schéma explicite des relevés : on type tout dès la lecture
+RAW_SCHEMA = StructType([
+  StructField("station_id", StringType(), True),
+  StructField("ts", StringType(), True),
+  StructField("mechanical", IntegerType(), True),
+  StructField("ebike", IntegerType(), True),
+  StructField("docks", IntegerType(), True),
+])
 
+# Stations : station_id en chaîne pour éviter les soucis de jointure
+st = (spark.read.option("multiLine", True).json(f"{base}/raw/stations_info.json")
+      .select(F.col("station_id").cast("string"), "name", "capacity", "zone", "center"))
 
-def lister_fichiers_bruts():
-    endpoint = os.environ.get("AWS_ENDPOINT_URL") or os.environ.get("AWS_S3_ENDPOINT")
-    s3 = boto3.client("s3", endpoint_url=endpoint)
-    paginator = s3.get_paginator("list_objects_v2")
-    fichiers = []
-    for page in paginator.paginate(Bucket=BUCKET, Prefix=PREFIX_RAW):
-        for obj in page.get("Contents", []):
-            fichiers.append((obj["Key"], obj["Size"]))
-    return fichiers
+raw = (spark.read.option("header", True).schema(RAW_SCHEMA)
+       .csv(f"{base}/raw/date=*/status_*.csv")
+       .withColumn("ts", F.to_timestamp("ts")))
 
-
-if __name__ == "__main__":
-    fichiers = lister_fichiers_bruts()
-    print(f"{len(fichiers)} fichiers trouvés sous s3://{BUCKET}/{PREFIX_RAW}")
-    for cle, taille in fichiers[:10]:
-        print(f"  {cle}  ({taille} octets)")
+print("schéma relevés:"); raw.printSchema()
+print("lignes brutes:", raw.count())
+print("stations:", st.count())
+print("duree lecture (s):", round(time.time() - t0, 1))
