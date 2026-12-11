@@ -1,0 +1,26 @@
+== Tension par secteur (part du temps vide <=1 velo / pleine), jours de semaine ==
+                           vide_matin  pleine_matin  vide_soir  pleine_soir  tension
+zone        center                                                                  
+residentiel Gambetta             0.43          0.00       0.37         0.00     0.80
+            Jules Joffrin        0.30          0.00       0.21         0.00     0.51
+gare        Gare du Nord         0.16          0.01       0.29         0.00     0.47
+            Montparnasse         0.22          0.00       0.04         0.02     0.28
+residentiel Convention           0.12          0.00       0.11         0.00     0.24
+bureaux     Saint-Lazare         0.03          0.10       0.01         0.05     0.20
+            Opera                0.03          0.06       0.06         0.02     0.17
+gare        Gare de Lyon         0.00          0.02       0.03         0.08     0.14
+bureaux     BnF                  0.00          0.04       0.01         0.03     0.08
+
+== Part de velos electriques par zone et heure cle ==
+hour           6     9     12    18    21
+zone                                     
+bureaux      0.14  0.31  0.39  0.27  0.17
+gare         0.39  0.35  0.38  0.42  0.48
+residentiel  0.58  0.33  0.44  0.48  0.53
+
+== Velos moyens par station (renfort / rééquilibrage) ==
+hour            6    11    20  delta_6h_11h
+zone                                       
+bureaux      15.7  30.3  18.7          14.7
+gare         10.6  14.3  15.8           3.7
+residentiel  15.0   2.5   9.2         -12.5
