@@ -14,3 +14,5 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 setup.sh
+__pycache__/
+src/results/
