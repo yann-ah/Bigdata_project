@@ -15,10 +15,10 @@ t = pd.to_datetime(df.ts, utc=True).dt.tz_convert("Europe/Paris")
 df["hour"] = t.dt.hour; df["is_weekend"] = t.dt.dayofweek >= 5
 df = df[df.capacity > 0]
 df["fill"] = (df.bikes / df.capacity).clip(upper=1)
-pdv = (df.groupby(["is_weekend", "hour", "zone"]).agg(fill_pandas=("fill", "mean"), n_pandas=("fill", "size")).reset_index())
+pdv = df.groupby(["is_weekend", "hour", "zone"]).agg(fill_pandas=("fill", "mean"), n_pandas=("fill", "size")).reset_index()
 
 m = sp.merge(pdv, on=["is_weekend", "hour", "zone"], how="outer", indicator=True)
 print("groupes Spark :", len(sp), "| pandas :", len(pdv), "| absents d'un cote :", (m._merge != "both").sum())
-b2 = m[m._merge == "both"]
-print("ecart max sur le taux de remplissage :", round((b2.fill_spark - b2.fill_pandas).abs().max(), 4))
-print("ecart max sur les effectifs :", (b2.n_spark - b2.n_pandas).abs().max())
+bo = m[m._merge == "both"]
+print("ecart max sur le taux de remplissage :", (bo.fill_spark - bo.fill_pandas).abs().max())
+print("ecart max sur les effectifs :", (bo.n_spark - bo.n_pandas).abs().max())
