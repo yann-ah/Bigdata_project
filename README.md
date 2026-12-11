@@ -10,7 +10,7 @@ Compte Onyxia (service VSCode-pyspark avec persistance), `kubectl` dans le servi
 ## Dataset
 - Nom : flux GBFS Vélib' Métropole (open data), `station_status.json` et `station_information.json`
 - URL : https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole/
-- Licence : LICENCE_A_REMPLACER
+- Licence : Licence ODbL
 - Téléchargé du 26/11/2026 au 10/12/2026 (relevé toutes les 15 min, 90 stations, 364 relevés)
 - Taille brute : 1,564 Mo
 
