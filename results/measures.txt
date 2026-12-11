@@ -1,0 +1,3 @@
+CSV bruts (releves) : 364 fichiers, 1255.8 Ko
+Parquet clean : 3 fichiers, 294.4 Ko
+pandas : lecture S3 des CSV : 8.8 s, 32760 lignes
